@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Remover - AI Web App</title>
+    <meta name="description" content="Remove backgrounds from images instantly using AI. Fast, accurate, and easy to use.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🎯 Background Remover</h1>
+            <p>Upload an image and let AI remove the background instantly!</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-content">
+                    <div class="upload-icon-container">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7,10 12,15 17,10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <div class="upload-icon-bg"></div>
+                    </div>
+                    <h3>Drop your image here or click to browse</h3>
+                    <p>Supports JPG, PNG, WEBP files up to 16MB</p>
+                    <div class="supported-formats">
+                        <span class="format-tag">JPG</span>
+                        <span class="format-tag">PNG</span>
+                        <span class="format-tag">WEBP</span>
+                    </div>
+                    <button type="button" class="browse-btn" id="browseBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14,2 14,8 20,8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10,9 9,9 9,10"></polyline>
+                        </svg>
+                        Choose File
+                    </button>
+                </div>
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp" style="display: none;">
+            </div>
+            
+            <!-- Quick Tips Section -->
+            <div class="quick-tips">
+                <div class="tip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="l 12 6 0 6"></path>
+                        <path d="l 8 12 8 0"></path>
+                    </svg>
+                    <span>Best results with clear subject separation</span>
+                </div>
+                <div class="tip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                    </svg>
+                    <span>High-quality images (1MB+) work best</span>
+                </div>
+                <div class="tip">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6"></path>
+                        <path d="m1 12 6 0m6 0 6 0"></path>
+                    </svg>
+                    <span>Processing takes 5-15 seconds</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-section" id="progressSection" style="display: none;">
+            <div class="progress-container">
+                <div class="ai-processing-icon">
+                    <div class="ai-brain">
+                        <div class="neuron"></div>
+                        <div class="neuron"></div>
+                        <div class="neuron"></div>
+                        <div class="connection"></div>
+                        <div class="connection"></div>
+                    </div>
+                </div>
+                
+                <div class="progress-info">
+                    <h3>AI is working its magic ✨</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                        <div class="progress-glow"></div>
+                    </div>
+                    <div class="progress-details">
+                        <p class="progress-text" id="progressText">Processing...</p>
+                        <span class="progress-percentage" id="progressPercentage">0%</span>
+                    </div>
+                </div>
+                
+                <div class="processing-steps">
+                    <div class="step" id="step1">
+                        <div class="step-icon">📤</div>
+                        <span>Upload</span>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-icon">🤖</div>
+                        <span>AI Process</span>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-icon">✨</div>
+                        <span>Complete</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <div class="results-header">
+                <h2>✨ Perfect Results!</h2>
+                <div class="results-stats">
+                    <div class="stat">
+                        <span class="stat-label">Processing Time</span>
+                        <span class="stat-value" id="processingTime">-</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Quality</span>
+                        <span class="stat-value">🎆 Premium</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="image-comparison">
+                <div class="image-container">
+                    <div class="image-header">
+                        <h3>Before</h3>
+                        <button class="zoom-btn" data-target="originalImage">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                                <line x1="11" y1="8" x2="11" y2="14"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="image-wrapper">
+                        <img id="originalImage" src="" alt="Original Image" loading="lazy">
+                        <div class="image-overlay">
+                            <span class="image-label">Original</span>
+                        </div>
+                    </div>
+                    <div class="image-info">
+                        <span class="file-size" id="originalSize"></span>
+                        <span class="image-type">Source</span>
+                    </div>
+                </div>
+                
+                <div class="comparison-divider">
+                    <div class="arrow">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12,5 19,12 12,19"></polyline>
+                        </svg>
+                    </div>
+                    <div class="ai-badge">
+                        <span>🤖 AI Enhanced</span>
+                    </div>
+                </div>
+                
+                <div class="image-container">
+                    <div class="image-header">
+                        <h3>After</h3>
+                        <button class="zoom-btn" data-target="processedImage">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                                <line x1="11" y1="8" x2="11" y2="14"></line>
+                                <line x1="8" y1="11" x2="14" y2="11"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="image-wrapper processed">
+                        <img id="processedImage" src="" alt="Processed Image" loading="lazy">
+                        <div class="image-overlay">
+                            <span class="image-label">Background Removed</span>
+                        </div>
+                        <div class="transparency-pattern"></div>
+                    </div>
+                    <div class="image-info">
+                        <span class="file-size" id="processedSize"></span>
+                        <span class="image-type">PNG Transparent</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="download-btn primary" id="downloadBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7,10 12,15 17,10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Download Image
+                    <span class="btn-description">PNG with transparency</span>
+                </button>
+                
+                <button class="share-btn secondary" id="shareBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M18 8a6 6 0 0 1-7.743 5.743L5 10l.5-1 6.5 1a4 4 0 1 0 4-4L8 9.5 7 9l4-7.257A6 6 0 0 1 18 8z"></path>
+                    </svg>
+                    Share Result
+                </button>
+                
+                <button class="new-image-btn secondary" id="newImageBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 5v14m7-7H5"></path>
+                    </svg>
+                    Process Another
+                </button>
+            </div>
+            
+            <div class="additional-actions">
+                <button class="action-link" id="viewFullscreenBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+                    </svg>
+                    View Fullscreen
+                </button>
+                <button class="action-link" id="downloadOriginalBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 2L2 7v10l10 5 10-5V7l-10-5z"></path>
+                        <polyline points="7,10 12,15 17,10"></polyline>
+                    </svg>
+                    Download Original
+                </button>
+            </div>
+            
+            <div class="save-info" id="saveInfo">
+                <p>✅ Image automatically saved to: <strong>Desktop/bg_removed/</strong></p>
+            </div>
+        </div>
+
+        <div class="error-section" id="errorSection" style="display: none;">
+            <div class="error-message">
+                <h3>❌ Error</h3>
+                <p id="errorText"></p>
+                <button class="try-again-btn" id="tryAgainBtn">Try Again</button>
+            </div>
+        </div>
+
+        <!-- Image Zoom Modal -->
+        <div class="zoom-modal" id="zoomModal" style="display: none;">
+            <div class="zoom-modal-content">
+                <button class="zoom-close" id="zoomClose">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+                <img id="zoomedImage" src="" alt="Zoomed Image">
+                <div class="zoom-controls">
+                    <button class="zoom-control" data-action="zoom-in">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="11" y1="8" x2="11" y2="14"></line>
+                            <line x1="8" y1="11" x2="14" y2="11"></line>
+                        </svg>
+                    </button>
+                    <button class="zoom-control" data-action="zoom-out">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="8" y1="11" x2="14" y2="11"></line>
+                        </svg>
+                    </button>
+                    <button class="zoom-control" data-action="reset">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M8 16H3v5"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>🎯 Background Remover</h4>
+                    <p>AI-powered background removal made simple</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Features</h4>
+                    <ul>
+                        <li>✨ AI Processing</li>
+                        <li>🚀 Fast Results</li>
+                        <li>📱 Mobile Friendly</li>
+                        <li>🔒 Secure & Private</li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Powered By</h4>
+                    <div class="tech-stack">
+                        <span class="tech-item">Flask</span>
+                        <span class="tech-item">rembg AI</span>
+                        <span class="tech-item">Python</span>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>Made with ❤️ for seamless background removal</p>
+                <div class="footer-links">
+                    <span>Privacy First</span>
+                    <span>•</span>
+                    <span>No Data Stored</span>
+                    <span>•</span>
+                    <span>Open Source</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+<form action="/remove_bg" method="POST" enctype="multipart/form-data">
+  <input type="file" name="image" accept="image/*" required>
+  <button type="submit">Remove Background</button>
+</form>
+
+{% if original and processed %}
+  <h3>Original Image:</h3>
+  <img src="{{ original }}" width="250">
+  <h3>Background Removed:</h3>
+  <img src="{{ processed }}" width="250">
+{% endif %}
